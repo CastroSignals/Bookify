@@ -1,0 +1,5 @@
+# Copyrighted source texts and packs built from them stay local, never in git.
+private-books/
+node_modules/
+dist/
+.env
