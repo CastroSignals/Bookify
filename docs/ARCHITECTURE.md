@@ -1,6 +1,6 @@
 # Bookify architecture
 
-Status: draft · Last updated 2026-11-29 · Owner: Gabriel
+Status: draft · Last updated 2026-11-30 · Owner: Gabriel
 
 This doc records the technical decisions for Bookify as short ADRs (architecture decision records). Product scope lives in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md). Same rule as the brief: every decision carries its full date (YYYY-MM-DD); when one changes, update it and move the old version to "Superseded" rather than deleting it.
 
@@ -23,15 +23,15 @@ These are already decided in the brief and constrain everything below.
  book text (private-books/ or public-domain/)
         │
         ▼
- tools/builder  ── CLI ──►  split → generate (Opus) → code validate → review (Sonnet) → pack.json
+ apps/builder   ── CLI ──►  split → generate (Opus) → code validate → review (Sonnet) → pack.json
         │                                     ▲
-        │                         packages/schema (Zod)
+        │                           libs/schema (Zod)
         ▼                                     ▼
  pack.json  ──────────────────────────►  apps/player (PWA)
                                           load + validate pack → play → progress in IndexedDB
 ```
 
-`packages/schema` is the contract. The builder must emit packs that parse with it, and the player refuses packs that don't.
+`libs/schema` is the contract. The builder must emit packs that parse with it, and the player refuses packs that don't.
 
 ## Decisions
 
@@ -43,30 +43,31 @@ These are already decided in the brief and constrain everything below.
 - **Alternatives:** Svelte/SvelteKit static (smallest bundle, new to Gabriel); React + Vite (biggest ecosystem, PWA via plugin).
 - **Consequences:** Game animations use Angular animations or CSS; avoid heavy UI kits to keep first load fast on phones.
 
-### ADR-002 Repo layout: npm workspaces monorepo with Nx on top
+### ADR-002 Repo layout: fully integrated Nx monorepo
 
-- **Status:** Proposed · 2026-11-29
-- **Decision:** One repo using npm workspaces, with Nx on top for task running (Nx infers tasks from each project's own config; no Nx Cloud for now):
+- **Status:** Accepted · 2026-11-30
+- **Decision:** One repo managed as an integrated Nx workspace: a single root `package.json`, a `project.json` per project using Nx executors (`@nx/angular`, `@nx/node`, `@nx/vite`), projects created with Nx generators, and imports through path aliases in `tsconfig.base.json` (e.g. `@bookify/schema`). No Nx Cloud for now; the free local cache is enough.
 
   ```
   apps/player        Angular PWA
-  tools/builder      Node CLI that builds packs
-  packages/schema    Zod pack schema, types, JSON Schema export
+  apps/builder       Node CLI that builds packs
+  libs/schema        Zod pack schema, types, JSON Schema export, semantic validators
+  libs/player/...    player libraries as it grows (one per game type, ui, storage, review)
   packs/             public-domain packs and the hand-written fixture pack
   private-books/     gitignored: copyrighted text and its packs
   docs/
   ```
-- **Why:** The schema is shared with no publishing step. Gabriel wants to learn Nx, and it fits Angular well (`@nx/angular`, `nx migrate` for Angular upgrades). Its module boundary rules enforce the architecture: the player never imports builder code, and only `packages/schema` is shared. Build speed is a minor gain at this size; caching and `nx affected` pay off as the repo and CI grow.
-- **Alternatives:** Fully integrated Nx (Nx executors own all build config; harder to back out of); plain npm workspaces (least tooling, no Nx learning); separate repos (schema becomes a published package, slower to change).
-- **Consequences:** Folders and package.json files stay standard, so Nx can be removed without restructuring. CI runs `nx affected` for lint, typecheck and tests. Nx upgrades become part of maintenance.
+- **Why:** Gabriel wants to learn Nx the way companies use it. Bookify is expected to grow through many internal libraries, mostly inside the Angular player, which is the pattern integrated Nx is built for: one generator command per library, and one dependency version for the whole repo so libraries can't drift. `nx migrate` handles Angular upgrades. Tagged module boundary rules enforce the architecture: the player never imports builder code, and `libs/schema` is the only shared contract.
+- **Alternatives:** npm workspaces with Nx on top (easier to drop Nx later, but each library needs its own package.json and versions can drift); plain npm workspaces (least tooling, no Nx learning); separate repos (schema becomes a published package, slower to change).
+- **Consequences:** The build config is Nx-shaped, so leaving Nx later means rewriting each project's config; accepted, since dropping Nx or publishing libraries separately is not expected. Commands run through Nx (`nx build player`, `nx test schema`). CI runs `nx affected` for lint, typecheck, tests and builds. Nx and Angular upgrades go through `nx migrate`. Build speed is a minor gain at this size.
 
 ### ADR-003 Pack schema: Zod as the single source
 
 - **Status:** Proposed · 2026-11-29
-- **Decision:** Define the pack in Zod in `packages/schema`. TypeScript types are inferred from it, a JSON Schema is exported from it for the model's structured output, and the player parses every pack with it on load. Packs carry a `schemaVersion`.
+- **Decision:** Define the pack in Zod in `libs/schema`. TypeScript types are inferred from it, a JSON Schema is exported from it for the model's structured output, and the player parses every pack with it on load. Packs carry a `schemaVersion`.
 - **Why:** One definition feeds types, runtime validation and the generation format, so builder and player cannot drift.
 - **Alternatives:** JSON Schema first with generated types and Ajv (language-neutral, verbose); TS interfaces only (no runtime check).
-- **Consequences:** Semantic checks that Zod can't express (accepted answers appear in the paragraph text, every core unit has a gist, ids are unique) live as plain functions in `packages/schema/validate`, shared by builder and tests.
+- **Consequences:** Semantic checks that Zod can't express (accepted answers appear in the paragraph text, every core unit has a gist, ids are unique) live as plain functions in `libs/schema`, shared by builder and tests.
 - **Sketch** (to be firmed up with the fixture pack):
 
   ```
@@ -82,7 +83,7 @@ These are already decided in the brief and constrain everything below.
 ### ADR-004 Builder pipeline: local CLI, direct model calls, cached
 
 - **Status:** Proposed · 2026-11-29
-- **Decision:** `tools/builder` is a Node CLI run on Gabriel's machine: `bookify build <source> --out <pack.json>`. Stages: split text → generate per chapter with Claude Opus using structured output from the ADR-003 JSON Schema → code validation → review with Claude Sonnet → write pack. Failed items are regenerated up to a limit, then flagged in a build report. Every model request and response is cached on disk by a hash of prompt, model and input, so reruns cost nothing.
+- **Decision:** `apps/builder` is a Node CLI run on Gabriel's machine: `bookify build <source> --out <pack.json>`. Stages: split text → generate per chapter with Claude Opus using structured output from the ADR-003 JSON Schema → code validation → review with Claude Sonnet → write pack. Failed items are regenerated up to a limit, then flagged in a build report. Every model request and response is cached on disk by a hash of prompt, model and input, so reruns cost nothing.
 - **Why:** Fast feedback while tuning prompts on one chapter; cost is small at this scale.
 - **Alternatives:** Message Batches API (about half the cost, results arrive later; worth adding for M3's three books); GitHub Action (can't see `private-books/`).
 - **Consequences:** The API key is read from `.env` (gitignored). Model ids live in one config file. The cache for copyrighted books stays inside `private-books/`.
