@@ -43,10 +43,10 @@ These are already decided in the brief and constrain everything below.
 - **Alternatives:** Svelte/SvelteKit static (smallest bundle, new to Gabriel); React + Vite (biggest ecosystem, PWA via plugin).
 - **Consequences:** Game animations use Angular animations or CSS; avoid heavy UI kits to keep first load fast on phones.
 
-### ADR-002 Repo layout: npm workspaces monorepo
+### ADR-002 Repo layout: npm workspaces monorepo with Nx on top
 
 - **Status:** Proposed · 2026-11-29
-- **Decision:** One repo, plain npm workspaces:
+- **Decision:** One repo using npm workspaces, with Nx on top for task running (Nx infers tasks from each project's own config; no Nx Cloud for now):
 
   ```
   apps/player        Angular PWA
@@ -56,9 +56,9 @@ These are already decided in the brief and constrain everything below.
   private-books/     gitignored: copyrighted text and its packs
   docs/
   ```
-- **Why:** The schema is shared with no publishing step; minimal tooling.
-- **Alternatives:** Nx (build caching and generators, more to learn); separate repos (schema becomes a published package, slower to change).
-- **Consequences:** Root `package.json` scripts run lint, typecheck and tests across workspaces. Nx can be layered on later if builds get slow.
+- **Why:** The schema is shared with no publishing step. Gabriel wants to learn Nx, and it fits Angular well (`@nx/angular`, `nx migrate` for Angular upgrades). Its module boundary rules enforce the architecture: the player never imports builder code, and only `packages/schema` is shared. Build speed is a minor gain at this size; caching and `nx affected` pay off as the repo and CI grow.
+- **Alternatives:** Fully integrated Nx (Nx executors own all build config; harder to back out of); plain npm workspaces (least tooling, no Nx learning); separate repos (schema becomes a published package, slower to change).
+- **Consequences:** Folders and package.json files stay standard, so Nx can be removed without restructuring. CI runs `nx affected` for lint, typecheck and tests. Nx upgrades become part of maintenance.
 
 ### ADR-003 Pack schema: Zod as the single source
 
