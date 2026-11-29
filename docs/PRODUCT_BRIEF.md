@@ -2,7 +2,7 @@
 
 Status: draft · Last updated 2026-11-29 · Owner: Gabriel
 
-Each decision carries the date it was made, so outdated ones are easy to spot. When a decision changes, update its row and date rather than deleting the history; note the old choice under "Superseded".
+Each decision carries the full date (YYYY-MM-DD) it was made, so outdated ones are easy to spot. When a decision changes, update its row and date rather than deleting the history; note the old choice under "Superseded".
 
 ## What Bookify is
 
@@ -19,13 +19,13 @@ Origin: the "Book World" concept note (November 2026), renamed Bookify on 2026-1
 
 | Principle | Since |
 |---|---|
-| Feels like play, not a test. Mistakes wobble and hint; no grades or "wrong answer" screens. | 2026-11 (concept note) |
-| Pulling meaning out beats answering questions: the reader rebuilds the substance. | 2026-11 |
-| Keep the original text. Vary how much game each part gets, never simplify the book. | 2026-11 |
-| Alternate reading and play; constant challenge is as tiring as none. | 2026-11 |
-| Every challenge is checkable offline. No model grades free text during play. | 2026-11 |
-| Prompts are about meaning ("why?", "what causes it?"), not trivia. | 2026-11 |
-| Reward with sound, momentum and visible progress; never punishment or guilt. | 2026-11 |
+| Feels like play, not a test. Mistakes wobble and hint; no grades or "wrong answer" screens. | 2026-11-29 (adopted from concept note) |
+| Pulling meaning out beats answering questions: the reader rebuilds the substance. | 2026-11-29 |
+| Keep the original text. Vary how much game each part gets, never simplify the book. | 2026-11-29 |
+| Alternate reading and play; constant challenge is as tiring as none. | 2026-11-29 |
+| Every challenge is checkable offline. No model grades free text during play. | 2026-11-29 |
+| Prompts are about meaning ("why?", "what causes it?"), not trivia. | 2026-11-29 |
+| Reward with sound, momentum and visible progress; never punishment or guilt. | 2026-11-29 |
 
 Paragraph roles: **core** (claim or turning point: full challenge, gist becomes a collected idea), **support** (example or evidence: link game), **context** (setup or transition: just read), **aside** (tangent: read or collapse).
 
