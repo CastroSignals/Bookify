@@ -37,7 +37,7 @@ These are already decided in the brief and constrain everything below.
 
 ### ADR-001 Frontend framework: Angular
 
-- **Status:** Proposed · 2026-11-29
+- **Status:** Accepted · 2026-11-29
 - **Decision:** Build the player in Angular (standalone components, signals), using `@angular/service-worker` for offline caching and the install manifest.
 - **Why:** Gabriel knows Angular; the player is a small app, so bundle size is not a deciding risk; Angular ships first-party PWA support.
 - **Alternatives:** Svelte/SvelteKit static (smallest bundle, new to Gabriel); React + Vite (biggest ecosystem, PWA via plugin).
