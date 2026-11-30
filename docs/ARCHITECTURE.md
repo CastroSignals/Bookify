@@ -95,6 +95,12 @@ These are already decided in the brief and constrain everything below.
 - **Why:** Leitner needs only "recalled or missed", which the game already knows, so there are no self-grading buttons ("play, not a test"). Full review history is stored, so FSRS can replace the scheduler later without losing data.
 - **Alternatives:** FSRS via ts-fsrs (better intervals, asks the reader to rate each recall); localStorage (small, easier for the browser to wipe).
 - **Consequences:** The player asks for persistent storage (`navigator.storage.persist()`). Thin slice has no saved progress, so this lands with M2.
+- **Ready for server sync later** (added 2026-11-30): progress is local-first, so a future API syncs it rather than replacing it. Rules from day one so that needs no rewrite:
+  - The UI talks to a `ProgressStore` service, never to Dexie directly; a sync layer can be added behind it.
+  - Every record has a stable id (pack, chapter and idea ids come from the pack; local records use UUIDs) and an `updatedAt`.
+  - Progress is stored as an append-only log of events ("idea collected", "review recalled/missed", "chapter finished"); boxes and due dates are derived from it. Syncing means uploading events the server hasn't seen, and merging two devices is a union of their logs.
+  - Stored data carries a `storageVersion` so it can be migrated.
+  - Sync would run automatically in the background when online, not through a save button.
 
 ### ADR-006 Testing and CI: Vitest, Playwright smoke, GitHub Actions
 
