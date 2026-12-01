@@ -25,7 +25,7 @@ M1 answers two questions: **are the generated packs good**, and **does reading p
 | Recall measurement in M1 | No formal recall test in M1. Gabriel does a self-check: 7 days after playing, write down the chapter's core ideas from memory and compare with the pack's gists. The full tester protocol is written in M1 (workstream 4) and run in M4. | One tester can't show Bookify vs plain reading, but the protocol needs the gists format settled early | Proposed · 2026-12-01 |
 | Backlog home | This file is the backlog. Each item becomes a GitHub issue only when work on it starts, linking back here. | One place to read the plan; issues track active work and PRs | Proposed · 2026-12-01 |
 
-Technical decisions this plan relies on (see `docs/ARCHITECTURE.md`): Angular player (ADR-001, accepted 2026-11-29), Nx integrated monorepo with `apps/player`, `apps/builder`, `libs/schema`, `packs/`, `private-books/` (ADR-002, accepted 2026-11-30), Zod schema as single source with shared semantic validators (ADR-003, accepted 2026-12-01). On-device storage as an IndexedDB event log with Leitner review, landing in M2 (ADR-005, accepted 2026-12-01). Builder as a local CLI calling Claude Code headless through a `ModelClient`, with a resumable disk cache (ADR-004, accepted 2026-12-01). Testing/CI (ADR-006) is proposed.
+Technical decisions this plan relies on (see `docs/ARCHITECTURE.md`): Angular player (ADR-001, accepted 2026-11-29), Nx integrated monorepo with `apps/player`, `apps/builder`, `libs/schema`, `packs/`, `private-books/` (ADR-002, accepted 2026-11-30), Zod schema as single source with shared semantic validators (ADR-003, accepted 2026-12-01). On-device storage as an IndexedDB event log with Leitner review, landing in M2 (ADR-005, accepted 2026-12-01). Builder as a local CLI calling Claude Code headless through a `ModelClient`, with a resumable disk cache (ADR-004, accepted 2026-12-01). Vitest, a Playwright smoke test and GitHub Actions with no model calls (ADR-006, accepted 2026-12-01).
 
 ## Workstreams and backlog
 
@@ -64,7 +64,7 @@ Items are numbered in the order they should start. "Depends on" lists what must 
 | 3.2 | Reading flow | Paragraphs in order on a phone-width layout; context/aside/support are read and advanced with a tap; aside can be collapsed | 3.1 |
 | 3.3 | Skeleton game | On core paragraphs: prompts step through, tapping accepted words builds the chain, wrong taps wobble with no penalty, hint after 2 misses, extra words fade at the end and the gist appears, sound with a mute toggle; matches the concept note demo's feel | 3.2 |
 | 3.4 | Chapter recap | At chapter end, list of collected gists | 3.3 |
-| 3.5 | PWA and offline | Installable on Android and iOS; after first load, plays a loaded pack in airplane mode; Playwright smoke test plays the fixture pack to the recap | 3.4, ADR-006 |
+| 3.5 | PWA and offline | Installable on Android and iOS; after first load, plays a loaded pack in airplane mode; Playwright smoke test plays the fixture pack to the recap in Chromium and WebKit on a phone profile, including an offline run | 3.4, ADR-006 |
 
 ### 4. Recall test plan (document, run in M4)
 
