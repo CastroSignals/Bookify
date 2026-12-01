@@ -43,8 +43,8 @@ Paragraph roles: **core** (claim or turning point: full challenge, gist becomes 
 | Shipped content | 3 public-domain classics, e.g. Meditations (tr. Long), The Art of War (tr. Giles), On the Origin of Species | Three styles test whether the pipeline generalises; no licensing risk | 2026-11-29 |
 | Copyrighted books | Allowed only for Gabriel's personal testing; source text and packs live in `private-books/` (gitignored) and are never committed or distributed. The repo is public. | Avoid publishing copyrighted text | 2026-11-29 |
 | Tech stack | TypeScript for player and builder, sharing one typed pack schema | Stops the builder and player drifting apart | 2026-11-29 |
-| Frontend framework | **Open.** Gabriel prefers Angular; to be decided before the player is built | Deferred by Gabriel | 2026-11-29 |
-| Player storage | Progress and review schedule on the device (IndexedDB); no account in the MVP | Fits offline play | 2026-11-29 (proposed, not yet confirmed) |
+| Frontend framework | Angular PWA (see [ARCHITECTURE.md](ARCHITECTURE.md) ADR-001) | Gabriel knows it; first-party PWA and offline support | 2026-11-29 |
+| Player storage | Progress and review schedule on the device (IndexedDB); no account in the MVP | Fits offline play | 2026-12-01 (see ARCHITECTURE.md ADR-005) |
 
 ## Success metrics
 
@@ -67,7 +67,6 @@ Approach: a thin slice end to end first, then widen. Decided 2026-11-29.
 
 | Question | Raised |
 |---|---|
-| Frontend framework (Angular preferred) | 2026-11-29 |
 | How testers get the app and how recall is measured (a short gist-recall quiz outside the game?) | 2026-11-29 |
 | Pack schema details beyond the note's skeleton-game shape (link, order, review fields) | 2026-11-29 |
 
