@@ -90,7 +90,7 @@ These are already decided in the brief and constrain everything below.
 
 ### ADR-005 On-device storage and spaced repetition: IndexedDB + Leitner
 
-- **Status:** Proposed · 2026-11-29 (confirms the brief's proposed storage)
+- **Status:** Accepted · 2026-12-01 (confirms the brief's proposed storage)
 - **Decision:** Progress and the review schedule are stored on the device in IndexedDB through Dexie; no account. Review uses Leitner boxes: a collected idea moves up a box when recalled and back to box 1 when missed, with fixed intervals (e.g. 1, 3, 7, 16, 35 days).
 - **Why:** Leitner needs only "recalled or missed", which the game already knows, so there are no self-grading buttons ("play, not a test"). Full review history is stored, so FSRS can replace the scheduler later without losing data.
 - **Alternatives:** FSRS via ts-fsrs (better intervals, asks the reader to rate each recall); localStorage (small, easier for the browser to wipe).

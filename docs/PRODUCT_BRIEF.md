@@ -44,7 +44,7 @@ Paragraph roles: **core** (claim or turning point: full challenge, gist becomes 
 | Copyrighted books | Allowed only for Gabriel's personal testing; source text and packs live in `private-books/` (gitignored) and are never committed or distributed. The repo is public. | Avoid publishing copyrighted text | 2026-11-29 |
 | Tech stack | TypeScript for player and builder, sharing one typed pack schema | Stops the builder and player drifting apart | 2026-11-29 |
 | Frontend framework | Angular PWA (see [ARCHITECTURE.md](ARCHITECTURE.md) ADR-001) | Gabriel knows it; first-party PWA and offline support | 2026-11-29 |
-| Player storage | Progress and review schedule on the device (IndexedDB); no account in the MVP | Fits offline play | 2026-11-29 (proposed, not yet confirmed) |
+| Player storage | Progress and review schedule on the device (IndexedDB); no account in the MVP | Fits offline play | 2026-12-01 (see ARCHITECTURE.md ADR-005) |
 
 ## Success metrics
 
