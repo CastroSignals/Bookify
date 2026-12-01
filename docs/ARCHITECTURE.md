@@ -80,13 +80,14 @@ These are already decided in the brief and constrain everything below.
   ```
   The original text is stored verbatim; challenges reference it by paragraph id and character span, never by rewritten text.
 
-### ADR-004 Builder pipeline: local CLI, direct model calls, cached
+### ADR-004 Builder pipeline: local CLI calling Claude Code headless
 
-- **Status:** Proposed · 2026-11-29
-- **Decision:** `apps/builder` is a Node CLI run on Gabriel's machine: `bookify build <source> --out <pack.json>`. Stages: split text → generate per chapter with Claude Opus using structured output from the ADR-003 JSON Schema → code validation → review with Claude Sonnet → write pack. Failed items are regenerated up to a limit, then flagged in a build report. Every model request and response is cached on disk by a hash of prompt, model and input, so reruns cost nothing.
-- **Why:** Fast feedback while tuning prompts on one chapter; cost is small at this scale.
-- **Alternatives:** Message Batches API (about half the cost, results arrive later; worth adding for M3's three books); GitHub Action (can't see `private-books/`).
-- **Consequences:** The API key is read from `.env` (gitignored). Model ids live in one config file. The cache for copyrighted books stays inside `private-books/`.
+- **Status:** Accepted · 2026-12-01
+- **Decision:** `apps/builder` is a Node CLI run on Gabriel's machine (`nx run builder:build --book <id>`). Code drives every step: split text → generate per chapter with Claude Opus → code validation (ADR-003) → review with Claude Sonnet → write pack and build report. Each model step runs Claude Code in headless mode (`claude -p`) with the prompt passed in, tools disabled and JSON output, and the result is parsed with Zod; Claude never explores files or chooses steps (not agentic). Calls use Gabriel's Claude subscription, not API billing. Model access sits behind a `ModelClient` interface so an Anthropic API client (including the Batch API) can be added later without touching the pipeline. Every request and response is cached on disk by a hash of prompt, model and input, so reruns are free and an interrupted run resumes where it stopped. Failed items are regenerated up to a limit, then flagged in the report.
+- **Triggers:** manual (run the command), or a scheduled task on Gabriel's own machine (cron or a local Claude Code scheduled task) that works through a queue of chapters. Copyrighted books are only built locally; cloud CI or cloud scheduled runs may only build public-domain books.
+- **Why:** No per-token API bill; code stays in control and validates every step, which keeps builds repeatable; the private book never leaves Gabriel's machine.
+- **Alternatives:** Anthropic API direct calls (per-token billing, no subscription limits, simplest to automate); a Claude Code slash command that runs the pipeline itself (quick to start, but agentic and less repeatable); GitHub Action (can't see `private-books/`).
+- **Consequences:** Builds are subject to the subscription's usage limits, so a whole book may span several sessions; the queue and cache make that safe. Exact `claude -p` flags for structured JSON output are confirmed when the builder is built; the model may get a simplified generation schema, with full Zod and semantic validation afterwards. The cache for copyrighted books stays inside `private-books/`. CI tests the pipeline with recorded responses through `ModelClient`.
 
 ### ADR-005 On-device storage and spaced repetition: IndexedDB + Leitner
 
