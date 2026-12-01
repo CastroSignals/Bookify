@@ -25,7 +25,7 @@ M1 answers two questions: **are the generated packs good**, and **does reading p
 | Recall measurement in M1 | No formal recall test in M1. Gabriel does a self-check: 7 days after playing, write down the chapter's core ideas from memory and compare with the pack's gists. The full tester protocol is written in M1 (workstream 4) and run in M4. | One tester can't show Bookify vs plain reading, but the protocol needs the gists format settled early | Proposed · 2026-12-01 |
 | Backlog home | This file is the backlog. Each item becomes a GitHub issue only when work on it starts, linking back here. | One place to read the plan; issues track active work and PRs | Proposed · 2026-12-01 |
 
-Technical decisions this plan relies on (see `docs/ARCHITECTURE.md`): Angular player (ADR-001, accepted 2026-11-29), Nx integrated monorepo with `apps/player`, `apps/builder`, `libs/schema`, `packs/`, `private-books/` (ADR-002, accepted 2026-11-30), Zod schema as single source with shared semantic validators (ADR-003, accepted 2026-12-01). Builder pipeline (ADR-004), storage (ADR-005) and testing/CI (ADR-006) are proposed.
+Technical decisions this plan relies on (see `docs/ARCHITECTURE.md`): Angular player (ADR-001, accepted 2026-11-29), Nx integrated monorepo with `apps/player`, `apps/builder`, `libs/schema`, `packs/`, `private-books/` (ADR-002, accepted 2026-11-30), Zod schema as single source with shared semantic validators (ADR-003, accepted 2026-12-01). On-device storage as an IndexedDB event log with Leitner review, landing in M2 (ADR-005, accepted 2026-12-01). Builder pipeline (ADR-004) and testing/CI (ADR-006) are proposed.
 
 ## Workstreams and backlog
 
