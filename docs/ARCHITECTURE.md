@@ -1,6 +1,6 @@
 # Bookify architecture
 
-Status: draft · Last updated 2026-12-01 · Owner: Gabriel
+Status: accepted · Last updated 2026-12-01 · Owner: Gabriel
 
 This doc records the technical decisions for Bookify as short ADRs (architecture decision records). Product scope lives in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md). Same rule as the brief: every decision carries its full date (YYYY-MM-DD); when one changes, update it and move the old version to "Superseded" rather than deleting it.
 
@@ -105,11 +105,11 @@ These are already decided in the brief and constrain everything below.
 
 ### ADR-006 Testing and CI: Vitest, Playwright smoke, GitHub Actions
 
-- **Status:** Proposed · 2026-11-29
-- **Decision:** Vitest for unit tests in all workspaces; one Playwright smoke test that plays the fixture pack in the player; GitHub Actions on every PR running lint, typecheck, unit tests, validation of every committed pack, and the smoke test. CI never calls a model.
-- **Why:** Catches schema drift and a broken player cheaply; pack quality is judged by the validator, the build report and playtests.
-- **Alternatives:** Vitest only (player checked by hand); model evals in CI (spends API credit every run).
-- **Consequences:** The builder's model client is behind an interface so tests use recorded responses.
+- **Status:** Accepted · 2026-12-01
+- **Decision:** Vitest for unit tests in all projects; one Playwright smoke test (via `@nx/playwright`) that plays the fixture pack in the player through to the recap, in Chromium and WebKit with a phone device profile, including an offline run; GitHub Actions on every PR running `nx affected` lint, typecheck, unit tests, validation of every committed pack, and the smoke test. CI never calls a model.
+- **Why:** Catches schema drift and a broken player cheaply; pack quality is judged by the validator, the build report and playtests. Playwright over Cypress because it tests Safari's engine (WebKit), can switch the browser offline and inspect the service worker (M1's airplane-mode criterion), emulates phones, and runs in parallel for free.
+- **Alternatives:** Vitest only (player checked by hand); Cypress (friendly interactive runner, but experimental WebKit, awkward offline/service worker testing, paid parallelisation); WebdriverIO + Appium on real phones (overkill now); model evals in CI (spend usage on every run).
+- **Consequences:** The builder's `ModelClient` is mocked with recorded responses in tests. A manual check on Gabriel's phone complements the emulated run.
 
 ## Superseded
 
