@@ -43,8 +43,8 @@ Items are numbered in the order they should start. "Depends on" lists what must 
 
 | # | Item | Acceptance criteria | Depends on |
 |---|---|---|---|
-| 1.1 | Zod schema for M1 | Covers book, chapter, section, paragraph (all four roles), idea unit with gist, skeleton challenge with ordered steps (role, prompt, accepted words or spans, `need`), `schemaVersion`; exports TS types and JSON Schema | 0.1, ADR-003 |
-| 1.2 | Semantic validators | Functions that report, per item: accepted answers appear in the paragraph text; answers are unambiguous (each accepted word can be found where the step expects it); every core paragraph has a unit with a gist and at least one challenge; ids are unique | 1.1 |
+| 1.1 | Zod schema for M1 | Covers book, chapter, section, paragraph (all four roles), idea unit with gist, skeleton challenge with ordered steps (role, prompt, accepted answers as paragraph id + character span, required; display words derived from the span; `need`), `schemaVersion`; exports TS types and JSON Schema | 0.1, ADR-003 |
+| 1.2 | Semantic validators | Functions that report, per item: every answer span lies inside its paragraph and matches the text; answers are unambiguous (no other span in the paragraph matches the same word for that step); every core paragraph has a unit with a gist and at least one challenge; ids are unique | 1.1 |
 | 1.3 | Fixture pack | `packs/fixture/` with about 8 paragraphs of public-domain text covering all four roles and at least 3 skeleton challenges (the concept note's three passages are a good start); passes 1.1 and 1.2; CI validates every committed pack | 1.2 |
 
 ### 2. Pack builder (`apps/builder`)
@@ -52,7 +52,7 @@ Items are numbered in the order they should start. "Depends on" lists what must 
 | # | Item | Acceptance criteria | Depends on |
 |---|---|---|---|
 | 2.1 | Split | `bookify split chapter.txt` produces chapter, sections and paragraphs with stable ids; text is byte-identical to the input | 1.1 |
-| 2.2 | Generate | Opus labels roles, writes gists and skeleton challenges using the exported JSON Schema; responses cached on disk inside the source's folder | 2.1, ADR-004 |
+| 2.2 | Generate | Opus labels roles, writes gists and skeleton challenges using a generation schema derived from `libs/schema` (it may be simplified to fit the model's structured-output limits; the full Zod schema and 1.2 validators run afterwards); responses cached on disk inside the source's folder | 2.1, ADR-004 |
 | 2.3 | Validate and review | Runs 1.2, then Sonnet review; failures regenerated up to a limit, then flagged; writes `build-report.md` with counts per role and pass rates | 2.2, 1.2 |
 | 2.4 | Real chapter run | Pack for the *RIP the Resume* chapter written to `private-books/`, passes validation; share of challenges passing without edits recorded in the report | 2.3, chapter text in place |
 
@@ -60,7 +60,7 @@ Items are numbered in the order they should start. "Depends on" lists what must 
 
 | # | Item | Acceptance criteria | Depends on |
 |---|---|---|---|
-| 3.1 | Pack loading | Loads a pack file (bundled fixture, or one picked from the device for private packs), parses it with `libs/schema`, shows a friendly error if invalid | 1.3 |
+| 3.1 | Pack loading | Loads a pack file (bundled fixture, or one picked from the device for private packs), parses it with `libs/schema`, shows a friendly error if invalid. Only `packs/` is bundled into the build; private packs are opened from the device at runtime and never bundled, so a deployed player can't leak copyrighted content | 1.3 |
 | 3.2 | Reading flow | Paragraphs in order on a phone-width layout; context/aside/support are read and advanced with a tap; aside can be collapsed | 3.1 |
 | 3.3 | Skeleton game | On core paragraphs: prompts step through, tapping accepted words builds the chain, wrong taps wobble with no penalty, hint after 2 misses, extra words fade at the end and the gist appears, sound with a mute toggle; matches the concept note demo's feel | 3.2 |
 | 3.4 | Chapter recap | At chapter end, list of collected gists | 3.3 |
