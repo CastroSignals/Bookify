@@ -1,6 +1,6 @@
 # Bookify architecture
 
-Status: draft · Last updated 2026-11-30 · Owner: Gabriel
+Status: draft · Last updated 2026-12-01 · Owner: Gabriel
 
 This doc records the technical decisions for Bookify as short ADRs (architecture decision records). Product scope lives in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md). Same rule as the brief: every decision carries its full date (YYYY-MM-DD); when one changes, update it and move the old version to "Superseded" rather than deleting it.
 
@@ -63,7 +63,7 @@ These are already decided in the brief and constrain everything below.
 
 ### ADR-003 Pack schema: Zod as the single source
 
-- **Status:** Proposed · 2026-11-29
+- **Status:** Accepted · 2026-12-01
 - **Decision:** Define the pack in Zod in `libs/schema`. TypeScript types are inferred from it, a JSON Schema is exported from it for the model's structured output, and the player parses every pack with it on load. Packs carry a `schemaVersion`.
 - **Why:** One definition feeds types, runtime validation and the generation format, so builder and player cannot drift.
 - **Alternatives:** JSON Schema first with generated types and Ajv (language-neutral, verbose); TS interfaces only (no runtime check).
