@@ -25,7 +25,7 @@ M1 answers two questions: **are the generated packs good**, and **does reading p
 | Recall measurement in M1 | No formal recall test in M1. Gabriel does a self-check: 7 days after playing, write down the chapter's core ideas from memory and compare with the pack's gists. The full tester protocol is written in M1 (workstream 4) and run in M4. | One tester can't show Bookify vs plain reading, but the protocol needs the gists format settled early | Proposed · 2026-12-01 |
 | Backlog home | This file is the backlog. Each item becomes a GitHub issue only when work on it starts, linking back here. | One place to read the plan; issues track active work and PRs | Proposed · 2026-12-01 |
 
-Technical decisions this plan relies on (see `docs/ARCHITECTURE.md`): Angular player (ADR-001, accepted 2026-11-29), Nx integrated monorepo with `apps/player`, `apps/builder`, `libs/schema`, `packs/`, `private-books/` (ADR-002, accepted 2026-11-30), Zod schema as single source with shared semantic validators (ADR-003, accepted 2026-12-01). On-device storage as an IndexedDB event log with Leitner review, landing in M2 (ADR-005, accepted 2026-12-01). Builder pipeline (ADR-004) and testing/CI (ADR-006) are proposed.
+Technical decisions this plan relies on (see `docs/ARCHITECTURE.md`): Angular player (ADR-001, accepted 2026-11-29), Nx integrated monorepo with `apps/player`, `apps/builder`, `libs/schema`, `packs/`, `private-books/` (ADR-002, accepted 2026-11-30), Zod schema as single source with shared semantic validators (ADR-003, accepted 2026-12-01). On-device storage as an IndexedDB event log with Leitner review, landing in M2 (ADR-005, accepted 2026-12-01). Builder as a local CLI calling Claude Code headless through a `ModelClient`, with a resumable disk cache (ADR-004, accepted 2026-12-01). Testing/CI (ADR-006) is proposed.
 
 ## Workstreams and backlog
 
@@ -52,9 +52,9 @@ Items are numbered in the order they should start. "Depends on" lists what must 
 | # | Item | Acceptance criteria | Depends on |
 |---|---|---|---|
 | 2.1 | Split | `bookify split chapter.txt` produces chapter, sections and paragraphs with stable ids; text is byte-identical to the input | 1.1 |
-| 2.2 | Generate | Opus labels roles, writes gists and skeleton challenges using a generation schema derived from `libs/schema` (it may be simplified to fit the model's structured-output limits; the full Zod schema and 1.2 validators run afterwards); responses cached on disk inside the source's folder | 2.1, ADR-004 |
-| 2.3 | Validate and review | Runs 1.2, then Sonnet review; failures regenerated up to a limit, then flagged; writes `build-report.md` with counts per role and pass rates | 2.2, 1.2 |
-| 2.4 | Real chapter run | Pack for the *RIP the Resume* chapter written to `private-books/`, passes validation; share of challenges passing without edits recorded in the report | 2.3, chapter text in place |
+| 2.2 | Generate | Opus, via Claude Code headless (`claude -p`, tools off, JSON out) behind a `ModelClient` interface, labels roles, writes gists and skeleton challenges using a generation schema derived from `libs/schema` (it may be simplified to fit the model's structured-output limits; the full Zod schema and 1.2 validators run afterwards); responses cached on disk inside the source's folder so an interrupted run resumes | 2.1, ADR-004 |
+| 2.3 | Validate and review | Runs 1.2, then Sonnet review through the same `ModelClient`; failures regenerated up to a limit, then flagged; writes `build-report.md` with counts per role and pass rates | 2.2, 1.2 |
+| 2.4 | Real chapter run | Pack for the *RIP the Resume* chapter written to `private-books/`, passes validation; share of challenges passing without edits recorded in the report | 2.3, chapter text in place, Claude Code installed and signed in on Gabriel's machine (never built in the cloud; usage limits may spread a run over sessions) |
 
 ### 3. Player (`apps/player`)
 
